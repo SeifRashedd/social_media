@@ -1,0 +1,23 @@
+{
+  "name": "socialmedia-app",
+  "version": "1.0.0",
+  "main": "dist/main.js",
+  "scripts": {
+    "dev": "tsc && concurrently \"tsc --watch\" \"node --watch dist/main.js\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "description": "",
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "concurrently": "^10.0.7"
+  },
+  "dependencies": {
+    "-": "^0.0.1-security.1",
+    "@types/express": "^5.0.6",
+    "D": "^1.0.0",
+    "express": "^5.3.0"
+  }
+}
