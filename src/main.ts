@@ -2,6 +2,16 @@ import type { Request, Response, NextFunction } from 'express';
 import express from 'express';
 import * as routers from './module';
 import { ApplicationException, errorHandler, notFoundException } from './common';
+import { port } from './config/config.service';
+import { dpconnect } from './database/connection';
+
+dpconnect().then(() => {
+
+    app.listen(port, () => {
+        console.info(`server started on port ${port}`);
+    });
+
+})
 
 
 const app: express.Application = express();
@@ -31,10 +41,6 @@ app.use(errorHandler);
 
 
 
-
-app.listen(3000, () => {
-    console.info("Server started on port 3000");
-});
 
 
 

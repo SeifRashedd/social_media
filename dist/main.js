@@ -39,6 +39,13 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
 const routers = __importStar(require("./module"));
 const common_1 = require("./common");
+const config_service_1 = require("./config/config.service");
+const connection_1 = require("./database/connection");
+(0, connection_1.dpconnect)().then(() => {
+    app.listen(config_service_1.port, () => {
+        console.info(`server started on port ${config_service_1.port}`);
+    });
+});
 const app = (0, express_1.default)();
 app.use(express_1.default.json());
 app.get('/', (req, res, next) => {
@@ -49,7 +56,4 @@ app.get('/', (req, res, next) => {
 });
 app.use('/auth', routers.authRouter);
 app.use(common_1.errorHandler);
-app.listen(3000, () => {
-    console.info("Server started on port 3000");
-});
 //# sourceMappingURL=main.js.map

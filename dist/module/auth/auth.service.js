@@ -1,9 +1,15 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.authService = exports.AuthService = void 0;
+const database_1 = require("../../database");
 class AuthService {
-    constructor() { }
+    usermodel;
+    constructor() {
+        this.usermodel = database_1.userModel;
+    }
     async signUp(data) {
+        let user = await this.usermodel.create(data);
+        return user.toObject();
     }
 }
 exports.AuthService = AuthService;
