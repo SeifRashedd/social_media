@@ -3,7 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.authService = exports.AuthService = void 0;
 class AuthService {
     constructor() { }
-    async signUp() {
+    async signUp(data) {
     }
 }
 exports.AuthService = AuthService;

@@ -1,4 +1,5 @@
 import type { Request, Response, NextFunction } from 'express';
+import { signUpDTO } from './dto/signup.dto';
 
 
 export class AuthService {
@@ -6,8 +7,8 @@ export class AuthService {
     constructor() { }
 
 
-    async signUp() {
-
+    async signUp(data:signUpDTO) {
+      
     }
 }
 
