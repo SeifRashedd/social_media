@@ -5,3 +5,5 @@ export { gf, getErrorMessage, keys } from './utils';
 export type { IUser, IResponse, IPagination } from "./interface";
 
 export { userRepo, UserRepo } from './repo'
+
+export { CacheService, cacheService } from './services'

@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.keys = exports.getErrorMessage = exports.gf = exports.authEnum = exports.filterTypeEnum = exports.emailEventsEnum = exports.logoutEnum = exports.langEnum = exports.ProviderEnum = exports.tokenTypeEnum = exports.genderEnum = exports.ApplicationException = exports.serverErrorException = exports.tooManyRequestsException = exports.badRequestException = exports.forbiddenException = exports.conflictException = exports.unAuthorizedException = exports.notFoundException = exports.validation = exports.responseFormater = exports.errorHandler = void 0;
+exports.UserRepo = exports.userRepo = exports.keys = exports.getErrorMessage = exports.gf = exports.authEnum = exports.filterTypeEnum = exports.emailEventsEnum = exports.logoutEnum = exports.langEnum = exports.ProviderEnum = exports.tokenTypeEnum = exports.genderEnum = exports.ApplicationException = exports.serverErrorException = exports.tooManyRequestsException = exports.badRequestException = exports.forbiddenException = exports.conflictException = exports.unAuthorizedException = exports.notFoundException = exports.validation = exports.responseFormater = exports.errorHandler = void 0;
 var middleware_1 = require("./middleware");
 Object.defineProperty(exports, "errorHandler", { enumerable: true, get: function () { return middleware_1.errorHandler; } });
 Object.defineProperty(exports, "responseFormater", { enumerable: true, get: function () { return middleware_1.responseFormater; } });
@@ -27,4 +27,7 @@ var utils_1 = require("./utils");
 Object.defineProperty(exports, "gf", { enumerable: true, get: function () { return utils_1.gf; } });
 Object.defineProperty(exports, "getErrorMessage", { enumerable: true, get: function () { return utils_1.getErrorMessage; } });
 Object.defineProperty(exports, "keys", { enumerable: true, get: function () { return utils_1.keys; } });
+var repo_1 = require("./repo");
+Object.defineProperty(exports, "userRepo", { enumerable: true, get: function () { return repo_1.userRepo; } });
+Object.defineProperty(exports, "UserRepo", { enumerable: true, get: function () { return repo_1.UserRepo; } });
 //# sourceMappingURL=index.js.map

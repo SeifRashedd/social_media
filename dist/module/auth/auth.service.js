@@ -1,15 +1,23 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.authService = exports.AuthService = void 0;
-const database_1 = require("../../database");
+const common_1 = require("../../common");
+const mongoose_1 = require("mongoose");
 class AuthService {
-    usermodel;
+    userRepo;
     constructor() {
-        this.usermodel = database_1.userModel;
+        this.userRepo = common_1.userRepo;
     }
     async signUp(data) {
-        let user = await this.usermodel.create(data);
+        let user = await this.userRepo.create({ data });
         return user.toObject();
+    }
+    async profile(id) {
+        let user = await this.userRepo.findOne({
+            filter: { _id: mongoose_1.Types.ObjectId.createFromHexString(id) },
+            // options : {lean : true}
+        });
+        user?.id;
     }
 }
 exports.AuthService = AuthService;

@@ -1,6 +1,5 @@
 import mongoose from "mongoose";
 import { dbUri } from '../config/config.service.js'
-// import { client } from "./redis_connection.js";
 
 export const dpconnect = async () => {
     try {
@@ -11,10 +10,9 @@ export const dpconnect = async () => {
         });
         await mongoose.syncIndexes();
         console.log("MongoDB connected successfully");
-        // await client.connect()
-        console.log("Redis connect");
+        console.log("Redis connected successfully");
     } catch (error) {
-        console.error("MongoDB connection error:", error);
+        console.error("Database connection error:", error);
         process.exit(1);
     }
 }

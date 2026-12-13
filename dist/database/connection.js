@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.dpconnect = void 0;
 const mongoose_1 = __importDefault(require("mongoose"));
 const config_service_js_1 = require("../config/config.service.js");
-// import { client } from "./redis_connection.js";
 const dpconnect = async () => {
     try {
         await mongoose_1.default.connect(config_service_js_1.dbUri, {

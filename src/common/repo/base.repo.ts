@@ -1,5 +1,5 @@
 import * as mongodb from "mongodb";
-import { CreateOptions, HydratedDocument, Model, ProjectionType, QueryFilter, PopulateOptions, QueryOptions, Types, MongooseBaseQueryOptions, UpdateQuery, Query, UpdateWithAggregationPipeline, MongooseUpdateQueryOptions, UpdateWriteOpResult } from "mongoose";
+import { CreateOptions, HydratedDocument, Model, ProjectionType, QueryFilter, PopulateOptions, QueryOptions, Types, MongooseBaseQueryOptions, UpdateQuery, Query, UpdateWithAggregationPipeline, MongooseUpdateQueryOptions, UpdateWriteOpResult, AnyKeys } from "mongoose";
 import { IPagination } from "../interface";
 
 
@@ -7,10 +7,10 @@ import { IPagination } from "../interface";
 export abstract class BaseRepo<TRawDocType> {
     constructor(protected model: Model<TRawDocType>) { }
 
-    create({ data }: { data: Partial<TRawDocType> }): Promise<HydratedDocument<TRawDocType>>;
-    create({ data, options }: { data: Partial<TRawDocType>[]; options?: CreateOptions | undefined }): Promise<HydratedDocument<TRawDocType>[]>;
+    create({ data }: { data: AnyKeys<TRawDocType> }): Promise<HydratedDocument<TRawDocType>>;
+    create({ data, options }: { data: AnyKeys<TRawDocType>[]; options?: CreateOptions | undefined }): Promise<HydratedDocument<TRawDocType>[]>;
     async create({ data, options }: {
-        data: Partial<TRawDocType> | Partial<TRawDocType>[];
+        data: AnyKeys<TRawDocType> | AnyKeys<TRawDocType>[];
         options?: CreateOptions | undefined
     }): Promise<HydratedDocument<TRawDocType> | HydratedDocument<TRawDocType>[]> {
         return await this.model.create(data as any, options);
