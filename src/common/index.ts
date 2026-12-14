@@ -8,7 +8,7 @@ export { userRepo, UserRepo } from './repo'
 
 export { CacheService, cacheService, sendMail } from './services'
 
-export { myHash, myCompare, encryption, decryption } from "./security"
+export { myHash, myCompare, encryption, decryption, TokenService, tokenService } from "./security"
 
 export { emailEvent } from "./events"
 export { emailTemp } from "./template"

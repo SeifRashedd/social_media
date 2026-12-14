@@ -21,3 +21,10 @@ export const signupSchema = (lang: langEnum) => z.object({
         gender: z.enum(genderEnum, { error: getErrorMessage(keys.invalidGender, lang) })
     })
 })
+
+export const confirmEmailSchema = (lang: langEnum) => z.object({
+    body: z.strictObject({
+        email: gf.email(lang),
+        otp: z.string().regex(/^[0-9]{6}$/, { error: getErrorMessage(keys.invalidOtp, lang) })
+    })
+})

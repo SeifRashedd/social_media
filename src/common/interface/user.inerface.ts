@@ -9,6 +9,6 @@ export interface IUser {
     phone: string,
     provider: ProviderEnum,
     image?: string,
-    confirmEmail?: string,
-    changeCredentialAt?: string,
+    confirmEmail?: Date,
+    changeCredentialAt?: Date,
 }

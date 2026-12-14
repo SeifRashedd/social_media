@@ -1,66 +1,74 @@
-// import jwt from "jsonwebtoken";
-// import configService from "../../config/config.service.js";
-// import { tokenTypeEnum } from "../enums/index.js";
-// import { userRevokeKey } from "../service/cahce_key.service.js";
-// import { get } from "../service/cache.service.js";
-// import { unAuthorizedException } from "../utils/exception.js";
-// import ur from "./../../database/repo/user.repo.js";
+import jwt, { JwtPayload, SignOptions, TokenExpiredError } from "jsonwebtoken";
+import { randomUUID } from "crypto";
+import { Types } from "mongoose";
+import { jwt_access_exp, jwt_access_secret, jwt_refresh_exp, jwt_refresh_secret } from "../../config/config.service";
+import { tokenTypeEnum } from "../enums";
+import { unAuthorizedException } from "../exceptions";
+import { userRepo, UserRepo } from "../repo";
+import { cacheService, CacheService } from "../services";
+import type { HUser } from "../../database";
 
-// export const createTokens = ({ payload = {}, options = {} } = {}) => {
-//     let jti = crypto.randomUUID()
-//     let accessToken = createToken({
-//         payload,
-//         secret: configService.jwt_access_secret,
-//         options: {
-//             ...options,
-//             expiresIn: configService.jwt_access_exp,
-//             jwtid: jti
-//         }
-//     })
+type ExpiresIn = NonNullable<SignOptions["expiresIn"]>
 
-//     let refreshToken = createToken({
-//         payload,
-//         secret: configService.jwt_refresh_secret,
-//         options: {
-//             ...options,
-//             expiresIn: configService.jwt_refresh_exp,
-//             jwtid: jti
-//         }
-//     })
+export class TokenService {
+    private userRepo: UserRepo
+    private cacheService: CacheService
+    constructor() {
+        this.userRepo = userRepo
+        this.cacheService = cacheService
+    }
 
-//     return { accessToken, refreshToken }
-// }
+    getSecret = ({ tokenType }: { tokenType: tokenTypeEnum }): string => {
+        return tokenType === tokenTypeEnum.REFRESH ? jwt_refresh_secret : jwt_access_secret
+    }
 
+    createToken = ({ payload, secret = jwt_access_secret, options = {} }: { payload: object, secret?: string, options?: SignOptions }): string => {
+        return jwt.sign(payload, secret, options)
+    }
 
-// const getSecret = tokenType => tokenType == tokenTypeEnum.REFRESH ? configService.jwt_refresh_secret : configService.jwt_access_secret
+    createTokens = ({ payload, options = {} }: { payload: JwtPayload & { sub: string }, options?: SignOptions }): { accessToken: string, refreshToken: string } => {
+        const jti = randomUUID()
 
+        const accessToken = this.createToken({
+            payload,
+            secret: jwt_access_secret,
+            options: { ...options, expiresIn: jwt_access_exp, jwtid: jti }
+        })
 
-// export const createToken = ({ payload = {}, options = {}, secret = configService.jwt_access_secret }) => {
-//     return jwt.sign(
-//         payload,
-//         secret,
-//         options
-//     )
-// }
+        const refreshToken = this.createToken({
+            payload,
+            secret: jwt_refresh_secret,
+            options: { ...options, expiresIn: jwt_refresh_exp as ExpiresIn, jwtid: jti }
+        })
 
+        return { accessToken, refreshToken }
+    }
 
-// export const verifyToken = async ({ token, tokenType = tokenTypeEnum.ACCESS }) => {
-//     let decoded = jwt.decode(token)
-//     // not a jwt at all -> 401 (otherwise decoded.sub below crashes with 500)
-//     if (!decoded) unAuthorizedException({ message: "invalid token" })
+    verifyToken = async ({ token, tokenType = tokenTypeEnum.ACCESS }: { token: string, tokenType?: tokenTypeEnum }): Promise<{ decoded: JwtPayload, user: HUser }> => {
+        let decoded: string | JwtPayload
+        try {
+            decoded = jwt.verify(token, this.getSecret({ tokenType }))
+        } catch (e) {
+            if (e instanceof TokenExpiredError) throw new unAuthorizedException("token expired")
+            throw new unAuthorizedException("invalid token")
+        }
 
-//     if (decoded?.jti && decoded?.sub) {
-//         let isRevoked = await get({ key: userRevokeKey({ userId: decoded.sub, jti: decoded.jti }) })
-//         if (isRevoked) unAuthorizedException({ message: "Token is revoked" })
-//     }
+        if (typeof decoded === "string" || !decoded.sub || !decoded.jti || !decoded.iat || !/^[0-9a-fA-F]{24}$/.test(decoded.sub)) {
+            throw new unAuthorizedException("invalid token payload")
+        }
 
-//     let user = await ur.findById({ id: decoded.sub, projection: { changeCredentialAt: 1 } })
-//     if (user && user.changeCredentialAt) {
-//         let credChangedAtSec = Math.floor(user.changeCredentialAt.getTime() / 1000)
-//         if (credChangedAtSec > decoded.iat) {
-//             unAuthorizedException({ message: "Token is expired due to credential change" })
-//         }
-//     }
+        const isRevoked = await this.cacheService.exists({ key: this.cacheService.userRevokeKey({ userId: decoded.sub, jti: decoded.jti }) })
+        if (isRevoked) throw new unAuthorizedException("token is revoked")
 
-//     return jwt.verify(token, getSecret(tokenType))
-// }
+        const user = await this.userRepo.findById({ id: Types.ObjectId.createFromHexString(decoded.sub) })
+        if (!user) throw new unAuthorizedException("user not found")
+
+        if (user.changeCredentialAt && Math.floor(user.changeCredentialAt.getTime() / 1000) > decoded.iat) {
+            throw new unAuthorizedException("token expired due to credential change")
+        }
+
+        return { decoded, user }
+    }
+}
+
+export const tokenService = new TokenService()

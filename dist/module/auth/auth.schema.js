@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.signupSchema = exports.loginSchema = void 0;
+exports.confirmEmailSchema = exports.signupSchema = exports.loginSchema = void 0;
 const zod_1 = require("zod");
 const common_1 = require("../../common");
 const loginBody = (lang) => zod_1.z.strictObject({
@@ -21,4 +21,11 @@ const signupSchema = (lang) => zod_1.z.object({
     })
 });
 exports.signupSchema = signupSchema;
+const confirmEmailSchema = (lang) => zod_1.z.object({
+    body: zod_1.z.strictObject({
+        email: common_1.gf.email(lang),
+        otp: zod_1.z.string().regex(/^[0-9]{6}$/, { error: (0, common_1.getErrorMessage)(common_1.keys.invalidOtp, lang) })
+    })
+});
+exports.confirmEmailSchema = confirmEmailSchema;
 //# sourceMappingURL=auth.schema.js.map

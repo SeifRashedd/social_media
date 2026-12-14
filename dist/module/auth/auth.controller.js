@@ -14,4 +14,12 @@ exports.authRouter.post('/signUp', (0, common_1.validation)(auth_schema_1.signup
         data
     };
 }));
+exports.authRouter.post('/confirm-email', (0, common_1.validation)(auth_schema_1.confirmEmailSchema), (0, common_1.responseFormater)(async (req, res, next) => {
+    let data = await auth_service_1.authService.confirmEmail(req.validate.body);
+    return {
+        message: "email confirmed",
+        status: 200,
+        data
+    };
+}));
 //# sourceMappingURL=auth.controller.js.map

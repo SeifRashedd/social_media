@@ -55,6 +55,56 @@ class AuthService {
         await this.createAndSendOtp({ user, subject: common_1.emailEventsEnum.SIGNUP });
         return user;
     };
+    confirmEmail = async ({ email, otp }) => {
+        try {
+            let user = await this.userRepo.findOne({ filter: { email } });
+            if (!user) {
+                throw new common_1.notFoundException("user not found");
+            }
+            if (user.confirmEmail) {
+                throw new common_1.badRequestException("user already confirmed");
+            }
+            let userId = user._id.toString();
+            let subject = common_1.emailEventsEnum.SIGNUP;
+            await this.verifyOtp({ userId, subject, otp });
+            user.confirmEmail = new Date();
+            await user.save();
+            await this.cacheService.delByPrefix({ prefix: this.cacheService.userSubjectedOtpKey({ userId, subject }) });
+            return user.toObject();
+        }
+        catch (e) {
+            throw e;
+        }
+    };
+    verifyOtp = async ({ userId, subject, otp }) => {
+        let otpKey = this.cacheService.userSubjectedOtpKey({ userId, subject });
+        let wrongTrialsKey = this.cacheService.userWrongOtpTrialsKey({ userId, subject });
+        let wrongBlockKey = this.cacheService.userWrongOtpBlockKey({ userId, subject });
+        let maxWrongTrials = 5;
+        let blockTtl = 900;
+        let remainingBlock = await this.cacheService.ttl({ key: wrongBlockKey });
+        if (remainingBlock > 0)
+            throw new common_1.tooManyRequestsException(`Too many wrong otp, try after ${Math.ceil(remainingBlock / 60)} minutes`);
+        let stored = await this.cacheService.get({ key: otpKey });
+        if (!stored)
+            throw new common_1.badRequestException("otp expired");
+        if (String(stored) !== otp) {
+            let wrongTrials = await this.cacheService.incr({ key: wrongTrialsKey });
+            if (wrongTrials === 1)
+                await this.cacheService.expire({ key: wrongTrialsKey, ttl: blockTtl });
+            if (wrongTrials >= maxWrongTrials) {
+                await this.cacheService.set({
+                    key: wrongBlockKey,
+                    value: true,
+                    ttl: blockTtl
+                });
+                await this.cacheService.del({ keys: [wrongTrialsKey, otpKey] });
+                throw new common_1.tooManyRequestsException(`Too many wrong otp, try after ${Math.ceil(blockTtl / 60)} minutes`);
+            }
+            throw new common_1.unAuthorizedException(`invalid otp, ${maxWrongTrials - wrongTrials} trials left`);
+        }
+        await this.cacheService.del({ keys: [otpKey, wrongTrialsKey, this.cacheService.userTrialsOtpKey({ userId, subject })] });
+    };
 }
 exports.AuthService = AuthService;
 exports.authService = new AuthService();
