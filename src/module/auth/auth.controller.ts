@@ -11,7 +11,7 @@ export const authRouter = Router()
 
 
 authRouter.post('/signUp', validation(signupSchema), responseFormater(async (req: Request, res: Response, next: NextFunction): Promise<IResponse<IUser>> => {
-    let data = await authService.signUp(req.validate.body)
+    let data = await authService.signup(req.validate.body)
     return {
         message: "user craeted",
         status: 201,

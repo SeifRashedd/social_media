@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.serverErrorException = exports.tooManyRequestsException = exports.badRequestException = exports.forbiddenException = exports.conflictException = exports.unAuthorizedException = exports.notFoundException = exports.ApplicationException = void 0;
+exports.serverErrorException = exports.tooManyRequestsException = exports.badRequestException = exports.forbiddenException = exports.conflictException = exports.internalException = exports.unAuthorizedException = exports.notFoundException = exports.ApplicationException = void 0;
 class ApplicationException extends Error {
     status;
     constructor(message, status, cause) {
@@ -22,6 +22,12 @@ class unAuthorizedException extends ApplicationException {
     }
 }
 exports.unAuthorizedException = unAuthorizedException;
+class internalException extends ApplicationException {
+    constructor(message, cause) {
+        super(message ?? 'internal server errorr', 500, cause);
+    }
+}
+exports.internalException = internalException;
 class conflictException extends ApplicationException {
     constructor(message, cause) {
         super(message ?? 'Conflict', 409, cause);

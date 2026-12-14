@@ -7,7 +7,7 @@ const common_1 = require("../../common");
 const auth_schema_1 = require("./auth.schema");
 exports.authRouter = (0, express_1.Router)();
 exports.authRouter.post('/signUp', (0, common_1.validation)(auth_schema_1.signupSchema), (0, common_1.responseFormater)(async (req, res, next) => {
-    let data = await auth_service_1.authService.signUp(req.validate.body);
+    let data = await auth_service_1.authService.signup(req.validate.body);
     return {
         message: "user craeted",
         status: 201,

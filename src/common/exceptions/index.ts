@@ -17,6 +17,12 @@ export class unAuthorizedException extends ApplicationException {
     }
 }
 
+export class internalException extends ApplicationException {
+    constructor(message?: string, cause?: any) {
+        super(message ?? 'internal server errorr', 500, cause);
+    }
+}
+
 export class conflictException extends ApplicationException {
     constructor(message?: string, cause?: any) {
         super(message ?? 'Conflict', 409, cause);

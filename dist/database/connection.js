@@ -15,11 +15,10 @@ const dpconnect = async () => {
         });
         await mongoose_1.default.syncIndexes();
         console.log("MongoDB connected successfully");
-        // await client.connect()
-        console.log("Redis connect");
+        console.log("Redis connected successfully");
     }
     catch (error) {
-        console.error("MongoDB connection error:", error);
+        console.error("Database connection error:", error);
         process.exit(1);
     }
 };

@@ -1,5 +1,6 @@
 import { createClient, RedisClientType } from "redis";
 import { redisUri } from "../../config/config.service";
+import { emailEventsEnum } from "../enums";
 
 export class CacheService {
     private client: RedisClientType
@@ -8,27 +9,19 @@ export class CacheService {
         this.client = createClient({
             url: redisUri
         })
+        this.client.on("error", (err) => {
+            console.error("Redis Client Error:", err);
+        });
         this.connect()
     }
 
-
-
     async connect() {
-
         try {
             await this.client.connect()
+            console.log("Redis connected successfully");
+        } catch (e) {
+            console.error("Redis connection error:", e);
         }
-
-        catch (e) {
-            this.client.on("error", function (err) {
-                console.error("Redis Client Error:", err);
-            });
-        }
-
-
-
-
-
     }
 
     set = async ({ key, value, ttl }: { key: string, value: any, ttl?: number }): Promise<string | null> => {
@@ -79,6 +72,41 @@ export class CacheService {
         if (foundKeys.length === 0) return 0
         return await this.client.del(foundKeys)
     }
+
+
+
+    userKeyBase = ({ userId }: { userId: string }): string => {
+        return `user::${userId}`
+    }
+
+    userRevokeKey = ({ userId, jti }: { userId: string, jti: string }): string => {
+        return `${this.userKeyBase({ userId })}::revoke::${jti}`
+    }
+
+    userSubjectedOtpKey = ({ userId, subject }: { userId: string, subject: emailEventsEnum }): string => {
+        return `${this.userKeyBase({ userId })}::${subject}`
+    }
+
+    userTrialsOtpKey = ({ userId, subject }: { userId: string, subject: emailEventsEnum }): string => {
+        return `${this.userSubjectedOtpKey({ userId, subject })}::trials`
+    }
+
+    userBlockOtpKey = ({ userId, subject }: { userId: string, subject: emailEventsEnum }): string => {
+        return `${this.userSubjectedOtpKey({ userId, subject })}::block`
+    }
+
+    userWrongOtpTrialsKey = ({ userId, subject }: { userId: string, subject: emailEventsEnum }): string => {
+        return `${this.userSubjectedOtpKey({ userId, subject })}::wrong_trials`
+    }
+
+    userWrongOtpBlockKey = ({ userId, subject }: { userId: string, subject: emailEventsEnum }): string => {
+        return `${this.userSubjectedOtpKey({ userId, subject })}::wrong_block`
+    }
+
+    userVerifiedOtpKey = ({ userId, subject }: { userId: string, subject: emailEventsEnum }): string => {
+        return `${this.userSubjectedOtpKey({ userId, subject })}::verified`
+    }
+
 }
 
 export const cacheService = new CacheService()

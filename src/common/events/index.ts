@@ -1,0 +1,1 @@
+export { emailEvent } from "./email_event"
