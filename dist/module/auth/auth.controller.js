@@ -22,4 +22,12 @@ exports.authRouter.post('/confirm-email', (0, common_1.validation)(auth_schema_1
         data
     };
 }));
+exports.authRouter.post('/login', (0, common_1.validation)(auth_schema_1.loginSchema), (0, common_1.responseFormater)(async (req, res, next) => {
+    let data = await auth_service_1.authService.login(req.validate.body);
+    return {
+        message: "login success",
+        status: 200,
+        data
+    };
+}));
 //# sourceMappingURL=auth.controller.js.map

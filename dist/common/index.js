@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.emailTemp = exports.emailEvent = exports.decryption = exports.encryption = exports.myCompare = exports.myHash = exports.sendMail = exports.cacheService = exports.CacheService = exports.UserRepo = exports.userRepo = exports.keys = exports.getErrorMessage = exports.gf = exports.authEnum = exports.filterTypeEnum = exports.emailEventsEnum = exports.logoutEnum = exports.langEnum = exports.ProviderEnum = exports.tokenTypeEnum = exports.genderEnum = exports.ApplicationException = exports.serverErrorException = exports.tooManyRequestsException = exports.badRequestException = exports.forbiddenException = exports.conflictException = exports.internalException = exports.unAuthorizedException = exports.notFoundException = exports.validation = exports.responseFormater = exports.errorHandler = void 0;
+exports.emailTemp = exports.emailEvent = exports.tokenService = exports.TokenService = exports.decryption = exports.encryption = exports.myCompare = exports.myHash = exports.sendMail = exports.cacheService = exports.CacheService = exports.UserRepo = exports.userRepo = exports.keys = exports.getErrorMessage = exports.gf = exports.authEnum = exports.filterTypeEnum = exports.emailEventsEnum = exports.logoutEnum = exports.langEnum = exports.ProviderEnum = exports.tokenTypeEnum = exports.genderEnum = exports.ApplicationException = exports.serverErrorException = exports.tooManyRequestsException = exports.badRequestException = exports.forbiddenException = exports.conflictException = exports.internalException = exports.unAuthorizedException = exports.notFoundException = exports.validation = exports.responseFormater = exports.errorHandler = void 0;
 var middleware_1 = require("./middleware");
 Object.defineProperty(exports, "errorHandler", { enumerable: true, get: function () { return middleware_1.errorHandler; } });
 Object.defineProperty(exports, "responseFormater", { enumerable: true, get: function () { return middleware_1.responseFormater; } });
@@ -40,6 +40,8 @@ Object.defineProperty(exports, "myHash", { enumerable: true, get: function () { 
 Object.defineProperty(exports, "myCompare", { enumerable: true, get: function () { return security_1.myCompare; } });
 Object.defineProperty(exports, "encryption", { enumerable: true, get: function () { return security_1.encryption; } });
 Object.defineProperty(exports, "decryption", { enumerable: true, get: function () { return security_1.decryption; } });
+Object.defineProperty(exports, "TokenService", { enumerable: true, get: function () { return security_1.TokenService; } });
+Object.defineProperty(exports, "tokenService", { enumerable: true, get: function () { return security_1.tokenService; } });
 var events_1 = require("./events");
 Object.defineProperty(exports, "emailEvent", { enumerable: true, get: function () { return events_1.emailEvent; } });
 var template_1 = require("./template");

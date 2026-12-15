@@ -54,9 +54,17 @@ const userSchema = new mongoose_1.default.Schema({
     strictQuery: true,
     toJSON: {
         virtuals: true,
+        transform: (_doc, ret) => {
+            const { password, ...rest } = ret;
+            return rest;
+        },
     },
     toObject: {
         virtuals: true,
+        transform: (_doc, ret) => {
+            const { password, ...rest } = ret;
+            return rest;
+        },
     },
     autoIndex: true,
 });

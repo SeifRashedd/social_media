@@ -6,9 +6,11 @@ const common_1 = require("../../common");
 class AuthService {
     userRepo;
     cacheService;
+    tokenService;
     constructor() {
         this.userRepo = common_1.userRepo;
         this.cacheService = common_1.cacheService;
+        this.tokenService = common_1.tokenService;
     }
     createAndSendOtp = async ({ user, subject, maxTrials = 5, blockTtl = 900 }) => {
         let userId = user._id.toString();
@@ -75,6 +77,16 @@ class AuthService {
         catch (e) {
             throw e;
         }
+    };
+    login = async ({ email, password }) => {
+        let user = await this.userRepo.findOne({ filter: { email, provider: common_1.ProviderEnum.system } });
+        if (!user || !(await (0, common_1.myCompare)(password, user.password))) {
+            throw new common_1.unAuthorizedException("invalid email or password");
+        }
+        if (!user.confirmEmail) {
+            throw new common_1.forbiddenException("please confirm your email first");
+        }
+        return this.tokenService.createTokens({ payload: { sub: user._id.toString() } });
     };
     verifyOtp = async ({ userId, subject, otp }) => {
         let otpKey = this.cacheService.userSubjectedOtpKey({ userId, subject });
