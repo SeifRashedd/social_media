@@ -4,6 +4,13 @@ import * as routers from './module';
 import { ApplicationException, errorHandler, notFoundException } from './common';
 import { port } from './config/config.service';
 import { dpconnect } from './database/connection';
+import cors from 'cors'
+
+const app: express.Application = express();
+app.use(cors())
+
+app.use(express.json());
+
 
 dpconnect().then(() => {
 
@@ -14,7 +21,6 @@ dpconnect().then(() => {
 })
 
 
-const app: express.Application = express();
 app.use(express.json());
 
 

@@ -2,8 +2,8 @@ import { Router } from "express";
 import type { Request, Response, NextFunction } from 'express';
 
 import { authService } from "./auth.service";
-import { IResponse, IUser, responseFormater, validation } from "../../common";
-import { confirmEmailSchema, loginSchema, signupSchema } from "./auth.schema";
+import { ILoginResponse, IResponse, IUser, responseFormater, validation } from "../../common";
+import { confirmEmailSchema, loginSchema, loginWithGoogleSchema, signupSchema } from "./auth.schema";
 
 
 export const authRouter = Router()
@@ -32,7 +32,7 @@ authRouter.post('/confirm-email', validation(confirmEmailSchema),
     }))
 
 authRouter.post('/login', validation(loginSchema),
-    responseFormater(async (req: Request, res: Response, next: NextFunction): Promise<IResponse<{ accessToken: string, refreshToken: string }>> => {
+    responseFormater(async (req: Request, res: Response, next: NextFunction): Promise<IResponse<ILoginResponse>> => {
         let data = await authService.login(req.validate.body)
 
         return {
@@ -41,3 +41,15 @@ authRouter.post('/login', validation(loginSchema),
             data
         }
     }))
+
+authRouter.post('/loginWithGoogle', validation(loginWithGoogleSchema),
+    responseFormater(async (req: Request, res: Response, next: NextFunction): Promise<IResponse<ILoginResponse>> => {
+        let { data, status } = await authService.loginWithGoogle(req.validate.body)
+
+        return {
+            message: "login success",
+            status,
+            data
+        }
+    }))
+

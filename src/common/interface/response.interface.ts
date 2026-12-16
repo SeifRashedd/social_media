@@ -3,3 +3,8 @@ export interface IResponse<T> {
     message: string
     data: T | any
 }   
+
+export interface ILoginResponse {
+    accessToken: string
+    refreshToken: string
+}

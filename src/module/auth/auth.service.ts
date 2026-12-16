@@ -1,18 +1,22 @@
 import { randomInt } from 'crypto';
 import { signUpDTO } from './dto/signup.dto';
-import { badRequestException, CacheService, cacheService, conflictException, emailEvent, emailEventsEnum, encryption, forbiddenException, IUser, myCompare, myHash, notFoundException, ProviderEnum, tokenService, TokenService, tooManyRequestsException, unAuthorizedException, userRepo, UserRepo } from '../../common';
+import { badRequestException, CacheService, cacheService, conflictException, emailEvent, emailEventsEnum, encryption, forbiddenException, ILoginResponse, IUser, myCompare, myHash, notFoundException, ProviderEnum, tokenService, TokenService, tooManyRequestsException, unAuthorizedException, userRepo, UserRepo } from '../../common';
 import { HUser } from '../../database';
 import { confirmEmailDTO } from './dto/confirm_email.dto';
 import { loginDTO } from './dto/login.dto';
+import { OAuth2Client } from 'google-auth-library';
+import { google_client_id } from '../../config/config.service';
 
 
 
 
 export class AuthService {
+    private readonly client: OAuth2Client
     private userRepo: UserRepo
     private cacheService: CacheService
     private tokenService: TokenService
     constructor() {
+        this.client = new OAuth2Client()
         this.userRepo = userRepo
         this.cacheService = cacheService
         this.tokenService = tokenService
@@ -109,7 +113,7 @@ export class AuthService {
 
 
 
-    login = async ({ email, password }: loginDTO): Promise<{ accessToken: string, refreshToken: string }> => {
+    login = async ({ email, password }: loginDTO): Promise<ILoginResponse> => {
         let user = await this.userRepo.findOne({ filter: { email, provider: ProviderEnum.system } })
 
         if (!user || !(await myCompare(password, user.password))) {
@@ -121,6 +125,32 @@ export class AuthService {
         }
 
         return this.tokenService.createTokens({ payload: { sub: user._id.toString() } })
+    }
+
+
+
+    loginWithGoogle = async (data: {
+        idToken: string
+    }): Promise<{ data: ILoginResponse, status: number }> => {
+        const ticket = await this.client.verifyIdToken({
+            idToken: data.idToken,
+            audience: google_client_id,
+        }).catch(() => {
+            throw new unAuthorizedException("invalid token")
+        });
+        const payload = ticket.getPayload();
+        if (!payload) throw new unAuthorizedException("invalid token")
+        let { email, email_verified, picture, name } = payload;
+        if (!email_verified) throw new unAuthorizedException("This email is not verified")
+        let status = 200
+        let user = await this.userRepo.findOne({
+            filter: { email: email! }
+        })
+        if (!user) {
+            user = await this.userRepo.create({ data: { email, image: picture, userName: name, provider: ProviderEnum.google } })
+            status = 201
+        }
+        return { data: this.tokenService.createTokens({ payload: { sub: user.id } }), status }
     }
 
 

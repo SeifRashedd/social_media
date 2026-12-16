@@ -12,6 +12,10 @@ export const loginSchema = (lang: langEnum) => z.object({
     body: loginBody(lang)
 })
 
+export const loginWithGoogleSchema = (lang: langEnum) => z.object({
+    idToken: z.string()
+})
+
 export const signupSchema = (lang: langEnum) => z.object({
     body: loginBody(lang).extend({
         userName: z.string()
