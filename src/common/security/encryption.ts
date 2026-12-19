@@ -5,7 +5,8 @@ import { internalException } from "../exceptions";
 
 let key = Buffer.from(encKey, 'hex');
 
-export const encryption = async (plainText: string) => {
+export const encryption = (plainText: string): string => {
+    if (plainText == undefined) return plainText
     const iv = crypto.randomBytes(encIvLength);
     let cipherIv = crypto.createCipheriv(encAlgo, key, iv);
     let result = cipherIv.update(plainText, 'utf-8', 'hex');

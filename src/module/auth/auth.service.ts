@@ -74,8 +74,6 @@ export class AuthService {
         })
 
         if (exists) throw new conflictException("email already exists")
-        data.password = await myHash(data.password);
-        if (data.phone) data.phone = await encryption(data.phone);
         let user = await this.userRepo.create({ data });
         await this.createAndSendOtp({ user, subject: emailEventsEnum.SIGNUP })
         return user;

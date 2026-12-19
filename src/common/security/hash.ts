@@ -1,7 +1,7 @@
 import { hash, compare } from "bcrypt"
 import { salt } from "../../config/config.service.js"
 
-export const myHash = async (plainText: string) => {
+export const myHash = async ({ plainText }: { plainText: string }) => {
     return await hash(plainText, salt)
 }
 

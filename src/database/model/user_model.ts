@@ -1,5 +1,5 @@
 import mongoose, { HydratedDocument } from "mongoose";
-import { genderEnum, ProviderEnum, IUser } from "../../common";
+import { genderEnum, ProviderEnum, IUser, myHash, encryption } from "../../common";
 
 const userSchema = new mongoose.Schema<IUser>({
     firstName: {
@@ -65,6 +65,47 @@ const userSchema = new mongoose.Schema<IUser>({
 
 });
 
+userSchema.post("validate", function () {
+    console.log({
+        from: "post validate",
+        doc: this
+    })
+})
+
+userSchema.pre("save", async function (this: HUser & { wasNew: boolean }) {
+    console.log({
+        from: "pre save",
+        doc: this
+    })
+
+    this.wasNew = this.isNew
+    if (this.isModified("password")) {
+        this.password = await myHash({
+            plainText: this.password
+        })
+    }
+
+    if (this.isModified("phone")) {
+        this.phone = encryption(this.phone ?? undefined)
+    }
+
+
+    console.log(this.isNew)
+
+})
+
+userSchema.post("save", function (this: HUser & { wasNew: boolean }) {
+
+    console.log(this.wasNew)
+    console.log({
+        from: "post save",
+        doc: this
+    })
+})
+
+
+
+
 userSchema.virtual("userName").set(function (value) {
     const [firstName, lastName] = value.split(" ");
     this.firstName = firstName;
@@ -72,6 +113,8 @@ userSchema.virtual("userName").set(function (value) {
 }).get(function () {
     return `${this.firstName} ${this.lastName}`;
 });
+
+
 
 
 export type HUser = HydratedDocument<IUser>
