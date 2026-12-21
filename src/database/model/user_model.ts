@@ -1,5 +1,5 @@
 import mongoose, { HydratedDocument } from "mongoose";
-import { genderEnum, ProviderEnum, IUser, myHash, encryption } from "../../common";
+import { genderEnum, ProviderEnum, IUser, myHash, encryption, internalException } from "../../common";
 
 const userSchema = new mongoose.Schema<IUser>({
     firstName: {
@@ -42,7 +42,8 @@ const userSchema = new mongoose.Schema<IUser>({
     },
     image: String,
     changeCredentialAt: Date,
-    confirmEmail: Date
+    confirmEmail: Date,
+    deletedAt: Date
 }, {
     timestamps: true,
     strict: true,
@@ -101,6 +102,44 @@ userSchema.post("save", function (this: HUser & { wasNew: boolean }) {
         from: "post save",
         doc: this
     })
+})
+
+
+userSchema.pre("deleteOne", function () {
+    console.log({ from: "query" })
+    console.log({
+        query: this.getQuery(),
+        options: this.getOptions(),
+    })
+
+    this.setQuery({ ...this.getQuery(), deletedAt: { $exists: true, $ne: null } })
+    console.log(this.getQuery())
+    // throw new internalException()
+})
+
+userSchema.pre("updateOne", function () {
+    let query = this.getQuery()
+    let update: any = this.getUpdate()
+    if (!update) throw new internalException()
+    console.log(update["$unset"]?.deletedAt)
+    console.log(this.getUpdate())
+
+    if (update["$unset"] && update["$unset"].deletedAt) {
+        this.setQuery({ ...query, deletedAt: { $exists: true } })
+    } else {
+        this.setQuery({ ...query, deletedAt: { $exists: false } })
+    }
+    console.log(this.getQuery())
+})
+
+userSchema.pre(["findOne", "findOneAndUpdate", "findOneAndDelete"], function () {
+    let options = this.getOptions()
+    console.log(options)
+    if (options["paranoid"] !== false)
+        this.setQuery({ ...this.getQuery(), deletedAt: { $exists: false } })
+
+
+    console.log(this.getQuery())
 })
 
 

@@ -12,4 +12,7 @@ export interface IUser {
     image?: string,
     confirmEmail?: Date,
     changeCredentialAt?: Date,
+    createdAt?: Date,
+    updatedAt?: Date
+    deletedAt?: Date
 }
